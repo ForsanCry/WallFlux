@@ -6,6 +6,7 @@ from core.idle_config import (
     parse_duration, duration_to_text,
 )
 from core.profile import list_idle_profiles
+from core.idle_blockers import reasons_not_to_start
 
 
 # ─── Texts ────────────────────────────────────────────────────────────────────
@@ -136,6 +137,19 @@ def status():
     print(f"  After video: {cfg['after']}")
     print(f"  Lock       : {'yes' if cfg['lock'] else 'no'}\n")
     _print_summary(cfg)
+    _print_right_now()
+
+
+def _print_right_now():
+    """Show whether idle could start at this moment, and if not, why."""
+    reasons = reasons_not_to_start()
+    if not reasons:
+        print("Right now: nothing is blocking idle.\n")
+        return
+    print("Right now idle would wait, because:")
+    for r in reasons:
+        print(f"  - {r}")
+    print()
 
 
 def set_value(key: str, value: str):
