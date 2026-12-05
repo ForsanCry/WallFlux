@@ -1,5 +1,6 @@
 import sys
 import time
+import threading
 from pathlib import Path
 
 from core.profile import (
@@ -59,14 +60,19 @@ def run(profile_name: str):
     if not hanabi_wait_for_renderer(timeout=10.0):
         print("  Warning: Hanabi renderer did not appear.")
 
-    # 4b. Wait until isPlaying = false (renderer ready but not playing yet)
-    deadline = time.monotonic() + 10.0
-    while time.monotonic() < deadline:
-        if hanabi_is_playing():
-            hanabi_set_pause()  # pause spam
-            break  # stop , ready
+    # 4b. Keep Hanabi paused in the background while the highlight plays.
+    #     New Hanabi (GNOME 50+) starts the video more than once while loading
+    #     (once right away, again ~2 s later), so a single pause is not enough.
+    stop_guard = threading.Event()
 
-        time.sleep(0.001)
+    def _pause_guard():
+        while not stop_guard.is_set():
+            if hanabi_is_playing():
+                hanabi_set_pause()  # pause spam
+            stop_guard.wait(0.05)   # like sleep, but wakes up at once on stop
+
+    guard = threading.Thread(target=_pause_guard, daemon=True)
+    guard.start()
 
     # 5. Play highlight fullscreen, minimize on end
     window_ids = []
@@ -88,7 +94,10 @@ def run(profile_name: str):
     except Exception as e:
         print(f"  Warning: minimize failed: {e}")
     # ------------------------------------------------------------------------
-    # 6. Highlight done → setPlay immediately
+    # 6. Highlight done → stop the guard first (or it pauses our own play),
+    #    then setPlay immediately
+    stop_guard.set()
+    guard.join(timeout=1)
     hanabi_set_play()
 
     # 7. Wait for wp video to finish
