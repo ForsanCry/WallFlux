@@ -69,7 +69,7 @@ def run(profile_name: str):
         while not stop_guard.is_set():
             if hanabi_is_playing():
                 hanabi_set_pause()  # pause spam
-            stop_guard.wait(0.05)   # like sleep, but wakes up at once on stop
+            stop_guard.wait(0.01)   # like sleep, but wakes up at once on stop
 
     guard = threading.Thread(target=_pause_guard, daemon=True)
     guard.start()
