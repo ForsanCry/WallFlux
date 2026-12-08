@@ -24,7 +24,7 @@ from core.wallpaper import (
 from core.gnome import ping_extension, minimize_all, restore_all
 
 ''' Playtime lag incase of bad performance '''
-SETPLAY_LAG = 0.0
+SETPLAY_LAG = -0.15
 
 def run(profile_name: str):
 
