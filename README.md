@@ -355,6 +355,24 @@ The project intentionally avoids heavy frameworks. Everything runs from the term
 
 ---
 
+## Troubleshooting
+
+### "Hanabi renderer did not appear"
+
+The live wallpaper does not start and WallFlux prints this warning, usually right after
+a system update. Hanabi plays video with GStreamer, and after a GStreamer update its
+plugin cache can go stale, which makes Hanabi's renderer hang on startup.
+Clear the cache; GStreamer rebuilds it on the next run:
+
+    rm -rf ~/.cache/gstreamer-1.0
+    gst-inspect-1.0 > /dev/null
+
+If that does not help, check that Hanabi itself loads:
+
+    gnome-extensions info hanabi-extension@jeffshee.github.io
+
+---
+
 ## License
 
 MIT
