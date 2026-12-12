@@ -46,9 +46,12 @@ def run(args: list[str]):
                 _print_set_usage()
                 sys.exit(1)
             set_value(args[1], " ".join(args[2:]))   # "10 minutes" arrives as two words
+        case "start":
+            from core.idle_player import run as start_player
+            start_player()
         case _:
             print(f"✗ Unknown idle command: '{sub}'")
-            print("  Use: wallflux idle [status | setup | set <key> <value>]")
+            print("  Use: wallflux idle [status | setup | set <key> <value> | start]")
             sys.exit(1)
 
 
