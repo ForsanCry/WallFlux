@@ -376,3 +376,5 @@ If that does not help, check that Hanabi itself loads:
 ## License
 
 MIT
+
+---
